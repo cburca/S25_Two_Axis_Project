@@ -37,6 +37,7 @@
  
 #include "example.h"
 #include "example_usart.h"
+#include "stm32f4xx_nucleo.h"
 
 /**
   * @defgroup   MotionControl
@@ -62,7 +63,7 @@
   * @{
   */
 
-//#define MICROSTEPPING_MOTOR_EXAMPLE        //!< Uncomment to performe the standalone example
+// #define MICROSTEPPING_MOTOR_EXAMPLE        //!< Uncomment to performe the standalone example
 #define MICROSTEPPING_MOTOR_USART_EXAMPLE  //!< Uncomment to performe the USART example
 #if ((defined (MICROSTEPPING_MOTOR_EXAMPLE)) && (defined (MICROSTEPPING_MOTOR_USART_EXAMPLE)))
   #error "Please select an option only!"
@@ -87,11 +88,19 @@ int main(void)
   
   /* X-NUCLEO-IHM02A1 initialization */
   BSP_Init();
+
+  // __HAL_RCC_GPIOA_CLK_ENABLE();
+  // GPIO_InitTypeDef GPIO_InitStruct_1 = {0};
+  // GPIO_InitStruct_1.Pin = GPIO_PIN_1; //Change X to your pin
+  // GPIO_InitStruct_1.Mode = GPIO_MODE_OUTPUT_PP; //Push-Pull output, meaning the pin supplies 3.3V and 0V
+  // GPIO_InitStruct_1.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  // GPIO_InitStruct_1.Speed = GPIO_SPEED_FREQ_LOW;
+  // HAL_GPIO_Init(GPIOA, &GPIO_InitStruct_1);
   
 #ifdef NUCLEO_USE_USART
   /* Transmit the initial message to the PC via UART */
   USART_TxWelcomeMessage();
-  	USART_Transmit(&huart2, " X-CUBE-SPN2 v1.0.0\n\r");
+  	// USART_Transmit(&hurfart2, " X-CUBE-SPN2 v1.0.0\n\r");
 #endif
   
 #if defined (MICROSTEPPING_MOTOR_EXAMPLE)
@@ -106,12 +115,17 @@ int main(void)
 	
 	/*Initialize the motor parameters */
 	Motor_Param_Reg_Init();
-  
+
+  // uint32_t buttonState = 0;
   /* Infinite loop */
   while (1)
   {
     /* Check if any Application Command for L6470 has been entered by USART */
     USART_CheckAppCmd();
+    // volatile buttonState = BSP_PB_GetState(BUTTON_KEY);
+    // HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET); 
+    // BSP_LED_On(LED2);
+    // USART_Transmit(&huart2, "buttonState");
   }
 #endif
 }
