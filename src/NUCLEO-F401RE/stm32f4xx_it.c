@@ -74,6 +74,22 @@ void SysTick_Handler(void)
 /**
 * @brief This function handles EXTI Line1 interrupt.
 */
+//OUR Handler for Lab Session 2
+void EXTI4_IRQHandler(void)
+{
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET){
+
+    __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_4); // Clear interrupt flag
+
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+
+    // Custom delay to make pulse visible on the scope
+    for(volatile int i = 0; i < 50000; ++i); // Implemented short delay
+
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+  }
+}
+
 void EXTI1_IRQHandler(void)
 {
   HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_1);

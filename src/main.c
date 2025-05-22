@@ -89,14 +89,35 @@ int main(void)
   /* X-NUCLEO-IHM02A1 initialization */
   BSP_Init();
 
-  // __HAL_RCC_GPIOA_CLK_ENABLE();
-  // GPIO_InitTypeDef GPIO_InitStruct_1 = {0};
-  // GPIO_InitStruct_1.Pin = GPIO_PIN_1; //Change X to your pin
-  // GPIO_InitStruct_1.Mode = GPIO_MODE_OUTPUT_PP; //Push-Pull output, meaning the pin supplies 3.3V and 0V
-  // GPIO_InitStruct_1.Pull = GPIO_NOPULL; //No internal pullup/down for output
-  // GPIO_InitStruct_1.Speed = GPIO_SPEED_FREQ_LOW;
-  // HAL_GPIO_Init(GPIOA, &GPIO_InitStruct_1);
-  
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+
+  // Pin 6 -> OUTPUT
+  GPIO_InitTypeDef GPIO_InitStruct_1 = {0};
+  GPIO_InitStruct_1.Pin = GPIO_PIN_6; //Change X to your pin
+  GPIO_InitStruct_1.Mode = GPIO_MODE_OUTPUT_PP; //Push-Pull output, meaning the pin supplies 3.3V and 0V
+  GPIO_InitStruct_1.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  GPIO_InitStruct_1.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct_1);
+
+  // Pin 7 -> INPUT
+  GPIO_InitTypeDef GPIO_InitStruct_2 = {0};
+  GPIO_InitStruct_2.Pin = GPIO_PIN_7; //Change X to your pin
+  GPIO_InitStruct_2.Mode = GPIO_MODE_INPUT; //Push-Pull output, meaning the pin supplies 3.3V and 0V
+  GPIO_InitStruct_2.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  GPIO_InitStruct_2.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct_2);
+ 
+  //need to define pin 0 as interrupt!
+
+  // Pin 4 -> EXTERNAL_INTERRUPT
+  GPIO_InitTypeDef GPIO_InitStruct_3 = {0};
+  GPIO_InitStruct_3.Pin = GPIO_PIN_4; //Change X to your pin
+  GPIO_InitStruct_3.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  GPIO_InitStruct_3.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  GPIO_InitStruct_3.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct_3);
+
+
 #ifdef NUCLEO_USE_USART
   /* Transmit the initial message to the PC via UART */
   USART_TxWelcomeMessage();
@@ -116,16 +137,38 @@ int main(void)
 	/*Initialize the motor parameters */
 	Motor_Param_Reg_Init();
 
-  // uint32_t buttonState = 0;
+
+  // Setting interrupt priority
+  HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI4_IRQn);
+
+  //uint32_t rising_edge_flag = 0;
   /* Infinite loop */
   while (1)
   {
     /* Check if any Application Command for L6470 has been entered by USART */
-    USART_CheckAppCmd();
+    //USART_CheckAppCmd();
     // volatile buttonState = BSP_PB_GetState(BUTTON_KEY);
     // HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET); 
     // BSP_LED_On(LED2);
     // USART_Transmit(&huart2, "buttonState");
+
+
+    // TIGHT POLLING - Read pin7 (Ie. signal input) and turn on LED on Rising Edges
+    /*
+    if(HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_7) == GPIO_PIN_SET){
+      rising_edge_flag = 1;
+    }
+    else rising_edge_flag = 0;
+
+    if(rising_edge_flag == 1){
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+    }
+    else HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+    */
+
+
+
   }
 #endif
 }
