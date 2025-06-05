@@ -63,10 +63,7 @@
   * @brief  This array contains the initial parameters for the motors that are
   *         linked with each L6470 mounted on each stacked X-NUCLEO-IHM02A1.
   */
-uint32_t limSwA1_flag = 1;
-uint32_t limSwA2_flag = 1;
-uint32_t limSwB1_flag = 1;
-uint32_t limSwB2_flag = 1;
+ uint32_t limSwA1_flag = 1;
 
 const MotorParameterData_t MotorParameterInitData[EXPBRD_MOUNTED_NR_MAX][L6470DAISYCHAINSIZE] = {
     { //57BYGH420-2
