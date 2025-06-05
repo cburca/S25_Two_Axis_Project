@@ -76,17 +76,37 @@ sL6470_TextCommandBundle L6470_TextCommandBundle[L6470DAISYCHAINSIZE];
 /**
 * @brief This function handles EXTI Line1 interrupt.
 */
-void EXTI1_IRQHandler(void)
+void EXTI9_5_IRQHandler(void)
 {
-  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_1);
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET){
+    limSwB2_flag = 1;
+    USART_DecodeTextString(StopMsg);
+  }
 }
 
-/**
-* @brief This function handles EXTI Line0 interrupt.
-*/
-void EXTI0_IRQHandler(void)
+void EXTI4_IRQHandler(void)
 {
-  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET){
+    limSwB1_flag = 1;
+    USART_DecodeTextString(StopMsg);
+  }
+}
+
+void EXTI3_IRQHandler(void)
+{
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_3) != RESET){
+    limSwA2_flag = 1;
+    USART_DecodeTextString(StopMsg);
+  }
+}
+
+// ACTIVE SWITCH
+void EXTI2_IRQHandler(void)
+{
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_2) != RESET){
+    limSwA1_flag = 1;
+    USART_DecodeTextString(StopMsg);
+  }
 }
 
 void EXTI2_IRQHandler(void)

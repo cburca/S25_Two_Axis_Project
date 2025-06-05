@@ -38,6 +38,7 @@
 #include "example.h"
 #include "example_usart.h"
 #include "stm32f4xx_nucleo.h"
+#include "params.h"
 
 /**
   * @defgroup   MotionControl
@@ -118,16 +119,25 @@ int main(void)
 	/*Initialize the motor parameters */
 	Motor_Param_Reg_Init();
 
-  // uint32_t buttonState = 0;
+
+  // Setting interrupt priority
+  HAL_NVIC_SetPriority(EXTI2_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI2_IRQn);
+  HAL_NVIC_SetPriority(EXTI3_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI3_IRQn);
+  HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI4_IRQn);
+  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+
   /* Infinite loop */
   while (1)
   {
     /* Check if any Application Command for L6470 has been entered by USART */
     USART_CheckAppCmd();
-    // volatile buttonState = BSP_PB_GetState(BUTTON_KEY);
-    // HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET); 
-    // BSP_LED_On(LED2);
-    // USART_Transmit(&huart2, "buttonState");
+    
+
+
   }
 #endif
 }
