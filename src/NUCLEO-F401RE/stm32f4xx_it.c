@@ -35,6 +35,7 @@
 #include "stm32f4xx_it.h"
 #include "xnucleoihm02a1_interface.h"
 #include "example_usart.h"
+#include "params.h"
 
 /**
   * @addtogroup MicrosteppingMotor_Example
@@ -70,7 +71,8 @@ void SysTick_Handler(void)
 /* For the available peripheral interrupt handler names,                      */
 /* please refer to the startup file (startup_stm32f4xx.s).                    */
 /******************************************************************************/
-
+uint8_t StopMsg[USARTTEXTSTRINGSIZE] = "M1.HARDSTOP";
+sL6470_TextCommandBundle L6470_TextCommandBundle[L6470DAISYCHAINSIZE];
 /**
 * @brief This function handles EXTI Line1 interrupt.
 */
@@ -85,6 +87,16 @@ void EXTI1_IRQHandler(void)
 void EXTI0_IRQHandler(void)
 {
   HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);
+}
+
+void EXTI2_IRQHandler(void)
+{
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_2) != RESET){
+    limSwA1_flag = 1;
+    USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+      (uint8_t*) L6470_DaisyChainSpiTxStruct,
+      (uint8_t*) L6470_DaisyChainSpiRxStruct);
+  }
 }
 
 /**

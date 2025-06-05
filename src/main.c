@@ -89,14 +89,16 @@ int main(void)
   /* X-NUCLEO-IHM02A1 initialization */
   BSP_Init();
 
-  // __HAL_RCC_GPIOA_CLK_ENABLE();
-  // GPIO_InitTypeDef GPIO_InitStruct_1 = {0};
-  // GPIO_InitStruct_1.Pin = GPIO_PIN_1; //Change X to your pin
-  // GPIO_InitStruct_1.Mode = GPIO_MODE_OUTPUT_PP; //Push-Pull output, meaning the pin supplies 3.3V and 0V
-  // GPIO_InitStruct_1.Pull = GPIO_NOPULL; //No internal pullup/down for output
-  // GPIO_InitStruct_1.Speed = GPIO_SPEED_FREQ_LOW;
-  // HAL_GPIO_Init(GPIOA, &GPIO_InitStruct_1);
-  
+  GPIO_InitTypeDef Limit_Switch_A1 = {0};
+  Limit_Switch_A1.Pin = GPIO_PIN_2; //Change X to your pin
+  Limit_Switch_A1.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_A1.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  Limit_Switch_A1.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &Limit_Switch_A1);
+
+  HAL_NVIC_SetPriority(EXTI2_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI2_IRQn);
+
 #ifdef NUCLEO_USE_USART
   /* Transmit the initial message to the PC via UART */
   USART_TxWelcomeMessage();
