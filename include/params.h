@@ -42,6 +42,12 @@
    
 #include "L6470.h"
 
+//Limit Switch Flags
+extern uint32_t limSwA1_flag;
+extern uint32_t limSwA2_flag;
+extern uint32_t limSwB1_flag;
+extern uint32_t limSwB2_flag;
+
 /**
   * @addtogroup   MotionControl
   * @{
