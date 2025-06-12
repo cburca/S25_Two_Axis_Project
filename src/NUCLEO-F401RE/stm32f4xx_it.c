@@ -124,6 +124,36 @@ void EXTI2_IRQHandler(void)
   }
 }
 
+void EXTI3_IRQHandler(void)
+{
+  if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_3) != RESET){
+    limSwA2_flag = 1;
+    USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+      (uint8_t*) L6470_DaisyChainSpiTxStruct,
+      (uint8_t*) L6470_DaisyChainSpiRxStruct);
+  }
+}
+
+// void EXTI4_IRQHandler(void)
+// {
+//   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET){
+//     limSwB1_flag = 1;
+//     USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+//       (uint8_t*) L6470_DaisyChainSpiTxStruct,
+//       (uint8_t*) L6470_DaisyChainSpiRxStruct);
+//   }
+// }
+
+// void EXTI5_IRQHandler(void)
+// {
+//   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_3) != RESET){
+//     limSwB2_flag = 1;
+//     USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+//       (uint8_t*) L6470_DaisyChainSpiTxStruct,
+//       (uint8_t*) L6470_DaisyChainSpiRxStruct);
+//   }
+// }
+
 /**
 * @brief This function handles USART2 global interrupt.
 */
