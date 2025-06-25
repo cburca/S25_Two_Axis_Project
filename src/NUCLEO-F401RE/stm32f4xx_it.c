@@ -78,29 +78,6 @@ sL6470_TextCommandBundle L6470_TextCommandBundle[L6470DAISYCHAINSIZE];
 /**
 * @brief This function handles EXTI Line1 interrupt.
 */
-// void EXTI9_5_IRQHandler(void)
-// {
-//   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET){
-//     limSwB2_flag = 1;
-//     USART_DecodeTextString(StopMsg);
-//   }
-// }
-
-// void EXTI4_IRQHandler(void)
-// {
-//   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET){
-//     limSwB1_flag = 1;
-//     USART_DecodeTextString(StopMsg);
-//   }
-// }
-
-// void EXTI3_IRQHandler(void)
-// {
-//   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_3) != RESET){
-//     limSwA2_flag = 1;
-//     USART_DecodeTextString(StopMsg);
-//   }
-// }
 
 void EXTI1_IRQHandler(void)
 {
@@ -115,22 +92,11 @@ void EXTI0_IRQHandler(void)
   HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);
 }
 
-
-// void EXTI2_IRQHandler(void)
-// {
-//   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_2) != RESET){
-//     limSwA1_flag = 1;
-//     USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
-//       (uint8_t*) L6470_DaisyChainSpiTxStruct,
-//       (uint8_t*) L6470_DaisyChainSpiRxStruct);
-//   }
-// }
-
 // void EXTI3_IRQHandler(void)
 // {
 //   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_3) != RESET){
-//     limSwA2_flag = 1;
-//     USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+//     __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_3);
+//     USART_DecodeTextString(StopMsgM0, L6470_TextCommandBundle,
 //       (uint8_t*) L6470_DaisyChainSpiTxStruct,
 //       (uint8_t*) L6470_DaisyChainSpiRxStruct);
 //   }
@@ -140,7 +106,7 @@ void EXTI0_IRQHandler(void)
 // {
 //   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET){
 //     limSwB1_flag = 1;
-//     USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+//     USART_DecodeTextString(StopMsgM0, L6470_TextCommandBundle,
 //       (uint8_t*) L6470_DaisyChainSpiTxStruct,
 //       (uint8_t*) L6470_DaisyChainSpiRxStruct);
 //   }
@@ -168,31 +134,34 @@ void USART2_IRQHandler(void)
 void EXTI9_5_IRQHandler(void)
 {
   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
-    limSwA1_flag = 1;
+    //__HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5);
     USART_DecodeTextString(StopMsgM0, L6470_TextCommandBundle,
       (uint8_t*) L6470_DaisyChainSpiTxStruct,
       (uint8_t*) L6470_DaisyChainSpiRxStruct);
   }
   // if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_6) != RESET) {
-  //   limSwA2_flag = 1;
-  //   USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+  //   __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_6);
+  //   USART_DecodeTextString(StopMsgM0, L6470_TextCommandBundle,
   //     (uint8_t*) L6470_DaisyChainSpiTxStruct,
   //     (uint8_t*) L6470_DaisyChainSpiRxStruct);
   // }
   // if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_7) != RESET) {
-  //   limSwB1_flag = 1;
-  //   USART_DecodeTextString(StopMsg, L6470_TextCommandBundle,
+  //   __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_7);
+  //   USART_DecodeTextString(StopMsgM0, L6470_TextCommandBundle,
   //     (uint8_t*) L6470_DaisyChainSpiTxStruct,
   //     (uint8_t*) L6470_DaisyChainSpiRxStruct);
-  // }
+  //}
   if (__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_8) != RESET) {
-    limSwB2_flag = 1;
-    USART_DecodeTextString(StopMsgM1, L6470_TextCommandBundle,
+    
+    USART_DecodeTextString(StopMsgM0, L6470_TextCommandBundle,
       (uint8_t*) L6470_DaisyChainSpiTxStruct,
       (uint8_t*) L6470_DaisyChainSpiRxStruct);
-  }
 
+    //__HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_8);
+  }
 }
+
+//M0.RUN.FWD.2000
 /**
 * @brief This function handles EXTI Line[15:10] interrupts.
 */

@@ -92,8 +92,8 @@ int main(void)
 
   GPIO_InitTypeDef Limit_Switch_A1 = {0};
   Limit_Switch_A1.Pin = GPIO_PIN_5; //Change X to your pin
-  Limit_Switch_A1.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
-  Limit_Switch_A1.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  Limit_Switch_A1.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_A1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_A1.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_A1);
 
@@ -114,7 +114,7 @@ int main(void)
   GPIO_InitTypeDef Limit_Switch_B2 = {0};
   Limit_Switch_B2.Pin = GPIO_PIN_8; //Change X to your pin
   Limit_Switch_B2.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
-  Limit_Switch_B2.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  Limit_Switch_B2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_B2.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_B2);
 
