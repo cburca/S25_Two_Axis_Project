@@ -281,7 +281,16 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     L6470_HardStop(0);
     break;
   case GPIO_PIN_8:
-    L6470_HardStop(0);
+    L6470_HardStop(1);
+    break;
+  case GPIO_PIN_13:
+    BSP_EmergencyStop();
+    break;
+  case L6470_nBUSY_SYNC_GPIO_PIN:
+    BSP_L6470_BusySynchEventManager();
+    break;
+  case L6470_nFLAG_GPIO_PIN:
+    BSP_L6470_FlagEventManager();
     break;
   }
 }

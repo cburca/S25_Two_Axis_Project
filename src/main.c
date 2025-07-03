@@ -82,6 +82,8 @@
 /**
   * @brief The FW main module
   */
+// M0.RUN.FWD.2000
+// M1.RUN.FWD.2000
 int main(void)
 {
   /* NUCLEO board initialization */
