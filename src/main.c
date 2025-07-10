@@ -39,6 +39,7 @@
 #include "example_usart.h"
 #include "stm32f4xx_nucleo.h"
 #include "params.h"
+#include "xnucleoihm02a1.h"
 
 /**
   * @defgroup   MotionControl
@@ -100,18 +101,18 @@ int main(void)
   HAL_GPIO_Init(GPIOA, &Limit_Switch_A1);
 
   // GPIO_InitTypeDef Limit_Switch_A2 = {0};
-  // Limit_Switch_A2.Pin = GPIO_PIN_6; //Change X to your pin
+  // Limit_Switch_A2.Pin = GPIO_PIN_4; //Change X to your pin
   // Limit_Switch_A2.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
-  // Limit_Switch_A2.Pull = GPIO_NOPULL; //No internal pullup/down for output
+  // Limit_Switch_A2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   // Limit_Switch_A2.Speed = GPIO_SPEED_FREQ_LOW;
-  // HAL_GPIO_Init(GPIOA, &Limit_Switch_A2);
+  // HAL_GPIO_Init(GPIOB, &Limit_Switch_A2);
 
-  // GPIO_InitTypeDef Limit_Switch_B1 = {0};
-  // Limit_Switch_B1.Pin = GPIO_PIN_7; //Change X to your pin
-  // Limit_Switch_B1.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
-  // Limit_Switch_B1.Pull = GPIO_NOPULL; //No internal pullup/down for output
-  // Limit_Switch_B1.Speed = GPIO_SPEED_FREQ_LOW;
-  // HAL_GPIO_Init(GPIOA, &Limit_Switch_B1);
+  GPIO_InitTypeDef Limit_Switch_B1 = {0};
+  Limit_Switch_B1.Pin = GPIO_PIN_10; //Change X to your pin
+  Limit_Switch_B1.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_B1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
+  Limit_Switch_B1.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &Limit_Switch_B1);
 
   GPIO_InitTypeDef Limit_Switch_B2 = {0};
   Limit_Switch_B2.Pin = GPIO_PIN_8; //Change X to your pin
@@ -122,6 +123,10 @@ int main(void)
 
   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+  HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI4_IRQn);
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
 #ifdef NUCLEO_USE_USART
   /* Transmit the initial message to the PC via UART */

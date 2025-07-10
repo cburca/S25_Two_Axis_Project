@@ -90,6 +90,13 @@ uint32_t pow(uint8_t base, uint8_t exponent);
   *			After that all motors for each X-NUCLEO-IHM02A1 will get a HardHiZ
   *			at the same time.
   */
+
+sL6470_TextCommandBundle L6470_TextCommandBundle[L6470DAISYCHAINSIZE];
+uint8_t MoveM0Fwd[USARTTEXTSTRINGSIZE] = "M0.RUN.FWD.100";
+uint8_t MoveM0Rev[USARTTEXTSTRINGSIZE] = "M0.RUN.REV.100";
+uint8_t MoveM1Fwd[USARTTEXTSTRINGSIZE] = "M1.RUN.FWD.100";
+uint8_t MoveM1Rev[USARTTEXTSTRINGSIZE] = "M1.RUN.REV.100";
+
 void MicrosteppingMotor_Example_01(void)
 {
 #define MPR_1     4			  //!< Motor Movements Per Revolution 1st option
@@ -273,15 +280,31 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   {
   case GPIO_PIN_5:
     L6470_HardStop(0);
-    break;
-  case GPIO_PIN_6:
+    USART_DecodeTextString(MoveM0Fwd, L6470_TextCommandBundle,
+      (uint8_t*) L6470_DaisyChainSpiTxStruct,
+      (uint8_t*) L6470_DaisyChainSpiRxStruct);
     L6470_HardStop(0);
     break;
-  case GPIO_PIN_7:
+  case GPIO_PIN_4:
     L6470_HardStop(0);
+    USART_DecodeTextString(MoveM0Rev, L6470_TextCommandBundle,
+      (uint8_t*) L6470_DaisyChainSpiTxStruct,
+      (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    L6470_HardStop(0);
+    break;
+  case GPIO_PIN_10:
+    L6470_HardStop(1);
+    USART_DecodeTextString(MoveM1Fwd, L6470_TextCommandBundle,
+      (uint8_t*) L6470_DaisyChainSpiTxStruct,
+      (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    L6470_HardStop(1);
     break;
   case GPIO_PIN_8:
     L6470_HardStop(1);
+    USART_DecodeTextString(MoveM1Rev, L6470_TextCommandBundle,
+      (uint8_t*) L6470_DaisyChainSpiTxStruct,
+      (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    L6470_HardStop(0);
     break;
   case GPIO_PIN_13:
     BSP_EmergencyStop();
