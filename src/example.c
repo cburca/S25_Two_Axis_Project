@@ -92,10 +92,12 @@ uint32_t pow(uint8_t base, uint8_t exponent);
   */
 
 sL6470_TextCommandBundle L6470_TextCommandBundle[L6470DAISYCHAINSIZE];
-uint8_t MoveM0Fwd[USARTTEXTSTRINGSIZE] = "M0.RUN.FWD.100";
-uint8_t MoveM0Rev[USARTTEXTSTRINGSIZE] = "M0.RUN.REV.100";
-uint8_t MoveM1Fwd[USARTTEXTSTRINGSIZE] = "M1.RUN.FWD.100";
-uint8_t MoveM1Rev[USARTTEXTSTRINGSIZE] = "M1.RUN.REV.100";
+uint8_t MoveM0Fwd[USARTTEXTSTRINGSIZE] = "M0.MOVE.FWD.2000";
+uint8_t MoveM0Rev[USARTTEXTSTRINGSIZE] = "M0.MOVE.REV.2000";
+uint8_t MoveM1Fwd[USARTTEXTSTRINGSIZE] = "M1.MOVE.FWD.2000";
+uint8_t MoveM1Rev[USARTTEXTSTRINGSIZE] = "M1.MOVE.REV.2000";
+volatile uint32_t lastLimitSwitchTime = 0;
+const uint32_t debounceDelay = 100;
 
 void MicrosteppingMotor_Example_01(void)
 {
@@ -276,45 +278,46 @@ uint32_t pow(uint8_t base, uint8_t exponent)
   */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-  switch (GPIO_Pin)
-  {
-  case GPIO_PIN_5:
-    L6470_HardStop(0);
-    USART_DecodeTextString(MoveM0Fwd, L6470_TextCommandBundle,
-      (uint8_t*) L6470_DaisyChainSpiTxStruct,
-      (uint8_t*) L6470_DaisyChainSpiRxStruct);
-    L6470_HardStop(0);
-    break;
-  case GPIO_PIN_4:
-    L6470_HardStop(0);
-    USART_DecodeTextString(MoveM0Rev, L6470_TextCommandBundle,
-      (uint8_t*) L6470_DaisyChainSpiTxStruct,
-      (uint8_t*) L6470_DaisyChainSpiRxStruct);
-    L6470_HardStop(0);
-    break;
-  case GPIO_PIN_10:
-    L6470_HardStop(1);
-    USART_DecodeTextString(MoveM1Fwd, L6470_TextCommandBundle,
-      (uint8_t*) L6470_DaisyChainSpiTxStruct,
-      (uint8_t*) L6470_DaisyChainSpiRxStruct);
-    L6470_HardStop(1);
-    break;
-  case GPIO_PIN_8:
-    L6470_HardStop(1);
-    USART_DecodeTextString(MoveM1Rev, L6470_TextCommandBundle,
-      (uint8_t*) L6470_DaisyChainSpiTxStruct,
-      (uint8_t*) L6470_DaisyChainSpiRxStruct);
-    L6470_HardStop(0);
-    break;
-  case GPIO_PIN_13:
-    BSP_EmergencyStop();
-    break;
-  case L6470_nBUSY_SYNC_GPIO_PIN:
-    BSP_L6470_BusySynchEventManager();
-    break;
-  case L6470_nFLAG_GPIO_PIN:
-    BSP_L6470_FlagEventManager();
-    break;
+  uint32_t now = HAL_GetTick();
+  if ((now - lastLimitSwitchTime) > debounceDelay) {
+    switch (GPIO_Pin)
+    {
+    case GPIO_PIN_9:
+      L6470_HardStop(0);
+      USART_DecodeTextString(MoveM0Fwd, L6470_TextCommandBundle,
+        (uint8_t*) L6470_DaisyChainSpiTxStruct,
+        (uint8_t*) L6470_DaisyChainSpiRxStruct);
+      break;
+    case GPIO_PIN_4:
+      L6470_HardStop(0);
+      USART_DecodeTextString(MoveM0Rev, L6470_TextCommandBundle,
+        (uint8_t*) L6470_DaisyChainSpiTxStruct,
+        (uint8_t*) L6470_DaisyChainSpiRxStruct);
+      break;
+    case GPIO_PIN_10:
+      L6470_HardStop(1);
+      USART_DecodeTextString(MoveM1Fwd, L6470_TextCommandBundle,
+        (uint8_t*) L6470_DaisyChainSpiTxStruct,
+        (uint8_t*) L6470_DaisyChainSpiRxStruct);
+      break;
+    case GPIO_PIN_8:
+      L6470_HardStop(1);
+      USART_DecodeTextString(MoveM1Rev, L6470_TextCommandBundle,
+        (uint8_t*) L6470_DaisyChainSpiTxStruct,
+        (uint8_t*) L6470_DaisyChainSpiRxStruct);
+      break;
+    case GPIO_PIN_13:
+      BSP_EmergencyStop();
+      break;
+    case L6470_nBUSY_SYNC_GPIO_PIN:
+      BSP_L6470_BusySynchEventManager();
+      break;
+    case L6470_nFLAG_GPIO_PIN:
+      BSP_L6470_FlagEventManager();
+      break;
+    }
+    lastLimitSwitchTime = now; 
+
   }
 }
 

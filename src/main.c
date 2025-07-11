@@ -94,29 +94,29 @@ int main(void)
   BSP_Init();
 
   GPIO_InitTypeDef Limit_Switch_A1 = {0};
-  Limit_Switch_A1.Pin = GPIO_PIN_5; //Change X to your pin
-  Limit_Switch_A1.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_A1.Pin = GPIO_PIN_9; //Change X to your pin
+  Limit_Switch_A1.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
   Limit_Switch_A1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_A1.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_A1);
 
-  // GPIO_InitTypeDef Limit_Switch_A2 = {0};
-  // Limit_Switch_A2.Pin = GPIO_PIN_4; //Change X to your pin
-  // Limit_Switch_A2.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
-  // Limit_Switch_A2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
-  // Limit_Switch_A2.Speed = GPIO_SPEED_FREQ_LOW;
-  // HAL_GPIO_Init(GPIOB, &Limit_Switch_A2);
+  GPIO_InitTypeDef Limit_Switch_A2 = {0};
+  Limit_Switch_A2.Pin = GPIO_PIN_4; //Change X to your pin
+  Limit_Switch_A2.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_A2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
+  Limit_Switch_A2.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &Limit_Switch_A2);
 
   GPIO_InitTypeDef Limit_Switch_B1 = {0};
   Limit_Switch_B1.Pin = GPIO_PIN_10; //Change X to your pin
-  Limit_Switch_B1.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_B1.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
   Limit_Switch_B1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_B1.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_B1);
 
   GPIO_InitTypeDef Limit_Switch_B2 = {0};
   Limit_Switch_B2.Pin = GPIO_PIN_8; //Change X to your pin
-  Limit_Switch_B2.Mode = GPIO_MODE_IT_RISING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_B2.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
   Limit_Switch_B2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_B2.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_B2);
@@ -154,8 +154,6 @@ int main(void)
     /* Check if any Application Command for L6470 has been entered by USART */
     USART_CheckAppCmd();
     
-
-
   }
 #endif
 }
