@@ -34,7 +34,7 @@
 
 //test git
 
- 
+#include <string.h>
 #include "example.h"
 #include "example_usart.h"
 #include "stm32f4xx_nucleo.h"
@@ -85,6 +85,7 @@
   */
 // M0.RUN.FWD.2000
 // M1.RUN.FWD.2000
+
 int main(void)
 {
   /* NUCLEO board initialization */
@@ -92,6 +93,8 @@ int main(void)
   
   /* X-NUCLEO-IHM02A1 initialization */
   BSP_Init();
+
+  MX_ADC1_Init(); 
 
   GPIO_InitTypeDef Limit_Switch_A1 = {0};
   Limit_Switch_A1.Pin = GPIO_PIN_9; //Change X to your pin
@@ -128,6 +131,9 @@ int main(void)
   HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
+  uint32_t res = 0;
+  char str[20]; 
+
 #ifdef NUCLEO_USE_USART
   /* Transmit the initial message to the PC via UART */
   USART_TxWelcomeMessage();
@@ -152,8 +158,13 @@ int main(void)
   while (1)
   {
     /* Check if any Application Command for L6470 has been entered by USART */
-    USART_CheckAppCmd();
-    
+    // USART_CheckAppCmd();
+    HAL_ADC_Start(&hadc1);
+    HAL_ADC_PollForConversion(&hadc1, 20);
+    res = HAL_ADC_GetValue(&hadc1);
+    sprintf(str, "ADC: %d \n", res);
+    USART_Transmit(&huart2, str);
+    HAL_Delay(100);
   }
 #endif
 }
