@@ -282,30 +282,30 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   if ((now - lastLimitSwitchTime) > debounceDelay) {
     switch (GPIO_Pin)
     {
-    case GPIO_PIN_9:
-      L6470_HardStop(0);
-      USART_DecodeTextString(MoveM0Fwd, L6470_TextCommandBundle,
-        (uint8_t*) L6470_DaisyChainSpiTxStruct,
-        (uint8_t*) L6470_DaisyChainSpiRxStruct);
-      break;
-    case GPIO_PIN_4:
-      L6470_HardStop(0);
-      USART_DecodeTextString(MoveM0Rev, L6470_TextCommandBundle,
-        (uint8_t*) L6470_DaisyChainSpiTxStruct,
-        (uint8_t*) L6470_DaisyChainSpiRxStruct);
-      break;
-    case GPIO_PIN_10:
-      L6470_HardStop(1);
-      USART_DecodeTextString(MoveM1Fwd, L6470_TextCommandBundle,
-        (uint8_t*) L6470_DaisyChainSpiTxStruct,
-        (uint8_t*) L6470_DaisyChainSpiRxStruct);
-      break;
-    case GPIO_PIN_8:
-      L6470_HardStop(1);
-      USART_DecodeTextString(MoveM1Rev, L6470_TextCommandBundle,
-        (uint8_t*) L6470_DaisyChainSpiTxStruct,
-        (uint8_t*) L6470_DaisyChainSpiRxStruct);
-      break;
+    // case GPIO_PIN_9:
+    //   L6470_HardStop(0);
+    //   USART_DecodeTextString(MoveM0Fwd, L6470_TextCommandBundle,
+    //     (uint8_t*) L6470_DaisyChainSpiTxStruct,
+    //     (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    //   break;
+    // case GPIO_PIN_4:
+    //   L6470_HardStop(0);
+    //   USART_DecodeTextString(MoveM0Rev, L6470_TextCommandBundle,
+    //     (uint8_t*) L6470_DaisyChainSpiTxStruct,
+    //     (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    //   break;
+    // case GPIO_PIN_10:
+    //   L6470_HardStop(1);
+    //   USART_DecodeTextString(MoveM1Fwd, L6470_TextCommandBundle,
+    //     (uint8_t*) L6470_DaisyChainSpiTxStruct,
+    //     (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    //   break;
+    // case GPIO_PIN_8:
+    //   L6470_HardStop(1);
+    //   USART_DecodeTextString(MoveM1Rev, L6470_TextCommandBundle,
+    //     (uint8_t*) L6470_DaisyChainSpiTxStruct,
+    //     (uint8_t*) L6470_DaisyChainSpiRxStruct);
+    //   break;
     case GPIO_PIN_13:
       BSP_EmergencyStop();
       break;

@@ -96,40 +96,47 @@ int main(void)
 
   MX_ADC1_Init(); 
 
+  // GPIO_InitTypeDef Limit_Switch_A1 = {0};
+  // Limit_Switch_A1.Pin = GPIO_PIN_9; //Change X to your pin
+  // Limit_Switch_A1.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
+  // Limit_Switch_A1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
+  // Limit_Switch_A1.Speed = GPIO_SPEED_FREQ_LOW;
+  // HAL_GPIO_Init(GPIOA, &Limit_Switch_A1);
+
   GPIO_InitTypeDef Limit_Switch_A1 = {0};
   Limit_Switch_A1.Pin = GPIO_PIN_9; //Change X to your pin
-  Limit_Switch_A1.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_A1.Mode = GPIO_MODE_INPUT;
   Limit_Switch_A1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_A1.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_A1);
 
-  GPIO_InitTypeDef Limit_Switch_A2 = {0};
-  Limit_Switch_A2.Pin = GPIO_PIN_4; //Change X to your pin
-  Limit_Switch_A2.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
-  Limit_Switch_A2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
-  Limit_Switch_A2.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &Limit_Switch_A2);
+  // GPIO_InitTypeDef Limit_Switch_A2 = {0};
+  // Limit_Switch_A2.Pin = GPIO_PIN_4; //Change X to your pin
+  // Limit_Switch_A2.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
+  // Limit_Switch_A2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
+  // Limit_Switch_A2.Speed = GPIO_SPEED_FREQ_LOW;
+  // HAL_GPIO_Init(GPIOB, &Limit_Switch_A2);
 
   GPIO_InitTypeDef Limit_Switch_B1 = {0};
   Limit_Switch_B1.Pin = GPIO_PIN_10; //Change X to your pin
-  Limit_Switch_B1.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
+  Limit_Switch_B1.Mode = GPIO_MODE_INPUT;
   Limit_Switch_B1.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
   Limit_Switch_B1.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_B1);
 
-  GPIO_InitTypeDef Limit_Switch_B2 = {0};
-  Limit_Switch_B2.Pin = GPIO_PIN_8; //Change X to your pin
-  Limit_Switch_B2.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
-  Limit_Switch_B2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
-  Limit_Switch_B2.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &Limit_Switch_B2);
+  // GPIO_InitTypeDef Limit_Switch_B2 = {0};
+  // Limit_Switch_B2.Pin = GPIO_PIN_8; //Change X to your pin
+  // Limit_Switch_B2.Mode = GPIO_MODE_IT_FALLING; //External Interrupt Mode with Rising edge trigger detection
+  // Limit_Switch_B2.Pull = GPIO_PULLDOWN; //No internal pullup/down for output
+  // Limit_Switch_B2.Speed = GPIO_SPEED_FREQ_LOW;
+  // HAL_GPIO_Init(GPIOA, &Limit_Switch_B2);
 
-  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
-  HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(EXTI4_IRQn);
-  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+  // HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
+  // HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+  // HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);
+  // HAL_NVIC_EnableIRQ(EXTI4_IRQn);
+  // HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  // HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
   uint32_t res = 0;
   char str[20]; 
@@ -153,18 +160,71 @@ int main(void)
 	/*Initialize the motor parameters */
 	Motor_Param_Reg_Init();
 
+  //Homing 
+  uint8_t homing_x = 1;
+  uint8_t homing_y = 1;
+  uint8_t running = 0;
+
+  // Looking at B-5
+  // Motor1 is x axis, 0 dir goes to +X right, 1 dir goes to -X left. 
+  // Motor0 is y axis, 0 dir goes to +Y up, 1 dir goes to -Y down.  
 
   /* Infinite loop */
   while (1)
   {
+
+    // L6470_Move(1, 0, 2000);
+    // L6470_HardStop(1);
+    GPIO_PinState a1_readin = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_9);
+    GPIO_PinState b1_readin = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10);
+    if (running == 0) {
+      if (homing_x == 1) {
+        L6470_Run(1, 0, 20000);
+        if (a1_readin == GPIO_PIN_RESET) {
+          L6470_HardStop(1);
+          L6470_Move(1, 1, 15000);
+          homing_x = 0;
+        }
+      }
+      if (homing_y == 1) {
+        L6470_Run(0, 1, 1000);
+        if (b1_readin == GPIO_PIN_RESET) {
+          L6470_HardStop(0);
+          L6470_Move(0, 0, 200);
+          homing_y = 0;
+        }
+      }
+      if (homing_y == 0 && homing_x == 0) {
+        running = 1;
+      }
+    }
+    else {
+      HAL_ADC_Start(&hadc1);
+      HAL_ADC_PollForConversion(&hadc1, 20);
+      res = HAL_ADC_GetValue(&hadc1);
+      res = res * -100;
+      sprintf(str, "ADC: %d \n", res);
+      USART_Transmit(&huart2, str);
+      L6470_GoTo(1, res);
+
+      // if (a1_readin == GPIO_PIN_RESET) {
+      //   L6470_HardStop(1);
+      //   L6470_Move(1, 0, 1000);
+      // }
+
+    }
     /* Check if any Application Command for L6470 has been entered by USART */
     // USART_CheckAppCmd();
-    HAL_ADC_Start(&hadc1);
-    HAL_ADC_PollForConversion(&hadc1, 20);
-    res = HAL_ADC_GetValue(&hadc1);
-    sprintf(str, "ADC: %d \n", res);
-    USART_Transmit(&huart2, str);
-    HAL_Delay(100);
+    // HAL_ADC_Start(&hadc1);
+    // HAL_ADC_PollForConversion(&hadc1, 20);
+    // res = HAL_ADC_GetValue(&hadc1);
+    // res = res * 100;
+    // sprintf(str, "ADC: %d \n", res);
+    // USART_Transmit(&huart2, str);
+
+    // L6470_GoTo(1, res);
+
+
   }
 #endif
 }
