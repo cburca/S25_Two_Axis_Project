@@ -124,7 +124,7 @@ int main(void)
   Limit_Switch_B2.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &Limit_Switch_B2);
 
-  uint32_t res = 0;
+  volatile uint32_t res = 0;
   char str[20]; 
 
 #ifdef NUCLEO_USE_USART
@@ -147,15 +147,16 @@ int main(void)
     Motor_Param_Reg_Init();
 
   uint8_t running = 1;
-  uint8_t motor_speed = 0;
-  uint8_t motor_dir = 0; 
+  volatile uint32_t motor_speed = 0;
+  volatile uint32_t motor_dir = 0; 
   GPIO_PinState a1_readin;
   GPIO_PinState b1_readin;
-  GPIO_PinState a2_readin;
-  GPIO_PinState b2_readin;
 
-  uint8_t deadzone_low = 122;
-  uint8_t deadzone_high = 132;
+  volatile uint32_t deadzone_low = 122;
+  volatile uint32_t deadzone_high = 132;
+
+  volatile uint8_t a1_hit = 0;
+  volatile uint8_t b1_hit = 0;
 
 
   // Looking at B-5
@@ -170,8 +171,8 @@ int main(void)
     // L6470_HardStop(1);
     a1_readin = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_9);
     b1_readin = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10);
-    a2_readin = HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_4);
-    b2_readin = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_8);
+    // a2_readin = HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_4);
+    // b2_readin = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_8);
 
     HAL_ADC_Start(&hadc1);
     HAL_ADC_PollForConversion(&hadc1, 20);
@@ -180,15 +181,15 @@ int main(void)
     USART_Transmit(&huart2, str);
 
     if(running) {
-        if(res <= deadzone_high || res >= deadzone_low) {
+        if(res <= deadzone_high && res >= deadzone_low) {
             motor_speed = 0;
         }
         else if (res < deadzone_low) {
-            motor_speed =  (deadzone_low - res) * 10;
+            motor_speed =  (deadzone_low - res) * 100;
             motor_dir = 0;
         }
         else {
-            motor_speed = (res - deadzone_high) * 10;
+            motor_speed = (res - deadzone_high) * 100;
             motor_dir = 1;
         }
 
@@ -202,36 +203,51 @@ int main(void)
             L6470_HardStop(1);
             running = 0;
         }
-        if (a2_readin == GPIO_PIN_RESET) {
-            L6470_HardStop(0);
-            running = 0;
-        }
-        if (b2_readin == GPIO_PIN_RESET) {
-            L6470_HardStop(0);
-            running = 0;
-        }
+        // if (a2_readin == GPIO_PIN_RESET) {
+        //     L6470_HardStop(0);
+        //     running = 0;
+        // }
+        // if (b2_readin == GPIO_PIN_RESET) {
+        //     L6470_HardStop(0);
+        //     running = 0;
+        // }
     }
     else {
         if (a1_readin == GPIO_PIN_RESET) {
-            L6470_Move(1, 0, 1000);
+            L6470_Move(1, 1, 5000);
             HAL_Delay(1000);
-            running = 1;
+            a1_hit = 1;
+            
         }
         if (b1_readin == GPIO_PIN_RESET) {
-            L6470_Move(1, 0, 1000);
+            L6470_Move(1, 0, 5000);
             HAL_Delay(1000);
-            running = 1;
+            b1_hit = 1; 
         }
-        if (a2_readin == GPIO_PIN_RESET) {
-            L6470_Move(1, 0, 1000);
-            HAL_Delay(1000);
-            running = 1;
+
+        if (a1_hit) {
+          if (res >= deadzone_low){
+              a1_hit = 0;
+              running = 1;
+            }
         }
-        if (b2_readin == GPIO_PIN_RESET) {
-            L6470_Move(1, 0, 1000);
-            HAL_Delay(1000);
-            running = 1;
+
+        if (b1_hit) {
+          if (res <= deadzone_low){
+              b1_hit = 0;
+              running = 1;
+            }
         }
+        // if (a2_readin == GPIO_PIN_RESET) {
+        //     L6470_Move(1, 0, 1000);
+        //     HAL_Delay(1000);
+        //     running = 1;
+        // }
+        // if (b2_readin == GPIO_PIN_RESET) {
+        //     L6470_Move(1, 0, 1000);
+        //     HAL_Delay(1000);
+        //     running = 1;
+        // }
     }
 
   }
